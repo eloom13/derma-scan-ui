@@ -1,0 +1,63 @@
+<nav class="bg-white/80 backdrop-blur-lg text-slate-dark shadow-card border-b border-medical-light/50 sticky top-0 z-50">
+  <div class="container mx-auto px-4">
+    <div class="flex justify-between h-16">
+      
+      <!-- Logo & Brand -->
+      <div class="flex items-center">
+        <a routerLink="/" class="flex items-center space-x-3 hover:opacity-80 transition-opacity group">
+          <!-- Medical Cross Icon -->
+          <div class="relative">
+            <div class="bg-gradient-to-br from-medical-primary to-teal-600 p-2.5 rounded-xl text-white shadow-medical group-hover:scale-105 transition-transform">
+              <i class="fa-solid fa-microscope fa-lg"></i>
+            </div>
+            <div class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-severity-benign rounded-full border-2 border-white"></div>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-display font-bold text-xl tracking-tight">
+              Derma<span class="text-medical-primary">Scan</span>
+            </span>
+            <span class="text-[10px] text-slate-medium -mt-0.5 uppercase tracking-wider">AI Dermatologija</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Navigation Links -->
+      <div class="flex items-center space-x-1">
+        <a routerLink="/" 
+           routerLinkActive="bg-medical-surface text-medical-primary" 
+           [routerLinkActiveOptions]="{exact: true}"
+           class="flex items-center gap-2 px-4 py-2 rounded-lg font-medium hover:bg-gray-100 transition-all cursor-pointer">
+           <i class="fa-solid fa-upload text-sm"></i>
+           <span>Skeniranje</span>
+        </a>
+
+        <a routerLink="/review" 
+           routerLinkActive="bg-medical-surface text-medical-primary"
+           class="flex items-center gap-2 px-4 py-2 rounded-lg font-medium hover:bg-gray-100 transition-all cursor-pointer">
+           <i class="fa-solid fa-stethoscope text-sm"></i>
+           <span>Pregled</span>
+           <span *ngIf="pendingCount > 0" 
+                 class="bg-severity-precancer text-white text-xs px-2 py-0.5 rounded-full font-bold animate-pulse">
+             {{ pendingCount }}
+           </span>
+        </a>
+
+        <a routerLink="/history" 
+           routerLinkActive="bg-medical-surface text-medical-primary"
+           class="flex items-center gap-2 px-4 py-2 rounded-lg font-medium hover:bg-gray-100 transition-all cursor-pointer">
+           <i class="fa-solid fa-clock-rotate-left text-sm"></i>
+           <span>Historija</span>
+        </a>
+      </div>
+
+      <!-- Right Side - Status Indicator -->
+      <div class="flex items-center">
+        <div class="flex items-center gap-2 bg-green-50 px-3 py-1.5 rounded-full">
+          <div class="w-2 h-2 bg-severity-benign rounded-full animate-pulse"></div>
+          <span class="text-xs font-medium text-green-700">AI Model Aktivan</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</nav>

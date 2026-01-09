@@ -1,0 +1,167 @@
+<div class="max-w-5xl mx-auto space-y-6">
+
+  <!-- Header -->
+  <div class="flex justify-between items-center">
+    <div>
+      <h1 class="font-display text-3xl font-bold text-slate-dark">Pregled Lezija</h1>
+      <p class="text-slate-medium">Pomozite AI-u učiti - potvrdite ili ispravite dijagnozu</p>
+    </div>
+    <div class="bg-white px-5 py-3 rounded-xl shadow-card flex items-center gap-3">
+      <div class="bg-amber-100 w-10 h-10 rounded-lg flex items-center justify-center">
+        <i class="fa-solid fa-hourglass-half text-amber-600"></i>
+      </div>
+      <div>
+        <span class="text-xs text-slate-medium block">Na čekanju</span>
+        <span class="text-2xl font-bold text-medical-primary">{{ remainingCount }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Review Card -->
+  <div *ngIf="currentSample; else emptyState" class="card-medical overflow-hidden">
+    
+    <div class="grid md:grid-cols-2 gap-0">
+      
+      <!-- Image Section -->
+      <div class="relative bg-gray-900 min-h-[400px] flex items-center justify-center">
+        <img [src]="getImageUrl(currentSample.imagePath)" 
+             class="max-w-full max-h-[500px] object-contain cursor-zoom-in hover:scale-110 transition-transform duration-300">
+        
+        <!-- AI Suggestion Badge -->
+        <div class="absolute top-4 left-4">
+          <div class="bg-white/95 backdrop-blur rounded-xl shadow-lg p-4 max-w-[200px]">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-lg" [ngClass]="getSeverityClass(currentSample.suggestedLabel)">
+                {{ getDiagnosisName(currentSample.suggestedLabel) }}
+              </span>
+            </div>
+            <div class="flex items-center gap-2 mt-2">
+              <div class="flex-1 bg-gray-200 rounded-full h-2">
+                <div class="h-2 rounded-full transition-all" 
+                     [style.width]="currentSample.confidence"
+                     [ngClass]="getSeverityBgClass(currentSample.suggestedLabel)"></div>
+              </div>
+              <span class="text-sm font-semibold">{{ currentSample.confidence }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Diagnosis Selection -->
+      <div class="p-6 bg-gray-50">
+        <h3 class="font-display font-bold text-lg text-slate-dark mb-4">Odaberite tačnu dijagnozu:</h3>
+        
+        <div class="space-y-2">
+          <!-- Benign Options -->
+          <p class="text-xs text-slate-medium uppercase tracking-wider mt-4 mb-2">Benigne lezije</p>
+          
+          <button *ngFor="let option of benignOptions; let i = index"
+                  (click)="submitReview(option.code)"
+                  class="w-full text-left p-4 rounded-xl border-2 transition-all duration-200 group
+                         hover:border-severity-benign hover:bg-green-50"
+                  [class.border-severity-benign]="currentSample.suggestedLabel === option.code"
+                  [class.bg-green-50]="currentSample.suggestedLabel === option.code"
+                  [class.border-gray-200]="currentSample.suggestedLabel !== option.code"
+                  [class.bg-white]="currentSample.suggestedLabel !== option.code">
+            <div class="flex items-center gap-3">
+              <kbd class="bg-gray-200 text-gray-600 w-7 h-7 rounded flex items-center justify-center text-sm font-bold group-hover:bg-severity-benign group-hover:text-white">
+                {{ i + 1 }}
+              </kbd>
+              <div class="flex-1">
+                <span class="font-semibold text-slate-dark">{{ option.name }}</span>
+                <span class="text-slate-medium text-sm ml-2">({{ option.code }})</span>
+              </div>
+              <span class="badge-benign text-xs">Benigno</span>
+            </div>
+          </button>
+
+          <!-- Precancer Options -->
+          <p class="text-xs text-slate-medium uppercase tracking-wider mt-6 mb-2">Prekancerozne</p>
+          
+          <button *ngFor="let option of precancerOptions; let i = index"
+                  (click)="submitReview(option.code)"
+                  class="w-full text-left p-4 rounded-xl border-2 transition-all duration-200 group
+                         hover:border-severity-precancer hover:bg-amber-50"
+                  [class.border-severity-precancer]="currentSample.suggestedLabel === option.code"
+                  [class.bg-amber-50]="currentSample.suggestedLabel === option.code"
+                  [class.border-gray-200]="currentSample.suggestedLabel !== option.code"
+                  [class.bg-white]="currentSample.suggestedLabel !== option.code">
+            <div class="flex items-center gap-3">
+              <kbd class="bg-gray-200 text-gray-600 w-7 h-7 rounded flex items-center justify-center text-sm font-bold group-hover:bg-severity-precancer group-hover:text-white">
+                {{ i + 5 }}
+              </kbd>
+              <div class="flex-1">
+                <span class="font-semibold text-slate-dark">{{ option.name }}</span>
+                <span class="text-slate-medium text-sm ml-2">({{ option.code }})</span>
+              </div>
+              <span class="badge-precancer text-xs">Upozorenje</span>
+            </div>
+          </button>
+
+          <!-- Malignant Options -->
+          <p class="text-xs text-slate-medium uppercase tracking-wider mt-6 mb-2">Maligne (OPASNE)</p>
+          
+          <button *ngFor="let option of malignantOptions; let i = index"
+                  (click)="submitReview(option.code)"
+                  class="w-full text-left p-4 rounded-xl border-2 transition-all duration-200 group
+                         hover:border-severity-malignant hover:bg-red-50"
+                  [class.border-severity-malignant]="currentSample.suggestedLabel === option.code"
+                  [class.bg-red-50]="currentSample.suggestedLabel === option.code"
+                  [class.border-gray-200]="currentSample.suggestedLabel !== option.code"
+                  [class.bg-white]="currentSample.suggestedLabel !== option.code">
+            <div class="flex items-center gap-3">
+              <kbd class="bg-gray-200 text-gray-600 w-7 h-7 rounded flex items-center justify-center text-sm font-bold group-hover:bg-severity-malignant group-hover:text-white">
+                {{ i + 6 }}
+              </kbd>
+              <div class="flex-1">
+                <span class="font-semibold text-slate-dark">{{ option.name }}</span>
+                <span class="text-slate-medium text-sm ml-2">({{ option.code }})</span>
+              </div>
+              <span class="badge-malignant text-xs">Maligno!</span>
+            </div>
+          </button>
+        </div>
+
+        <!-- Quick Confirm AI -->
+        <div class="mt-6 pt-4 border-t border-gray-200">
+          <button (click)="submitReview(currentSample.suggestedLabel)"
+                  class="w-full btn-medical flex items-center justify-center gap-2">
+            <i class="fa-solid fa-check"></i>
+            Potvrdi AI sugestiju ({{ getDiagnosisName(currentSample.suggestedLabel) }})
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <ng-template #emptyState>
+    <div class="card-medical p-12 text-center">
+      <div *ngIf="loading" class="space-y-4">
+        <i class="fa-solid fa-spinner fa-spin fa-3x text-medical-primary"></i>
+        <p class="text-slate-medium">Učitavam slike za pregled...</p>
+      </div>
+      
+      <div *ngIf="!loading" class="space-y-4">
+        <div class="bg-green-100 w-24 h-24 rounded-2xl flex items-center justify-center mx-auto">
+          <i class="fa-solid fa-check-double fa-3x text-severity-benign"></i>
+        </div>
+        <h2 class="font-display text-2xl font-bold text-slate-dark">Sve pregledano!</h2>
+        <p class="text-slate-medium">Nema novih slika za pregled. AI model je ažuriran.</p>
+        <a routerLink="/" class="btn-outline inline-block mt-4">
+          <i class="fa-solid fa-arrow-left mr-2"></i>
+          Nazad na skeniranje
+        </a>
+      </div>
+    </div>
+  </ng-template>
+
+  <!-- Progress Stats -->
+  <div *ngIf="sessionStats.reviewed > 0" class="card-medical p-4">
+    <div class="flex items-center justify-between">
+      <span class="text-slate-medium">Pregleda u ovoj sesiji:</span>
+      <span class="font-bold text-medical-primary">{{ sessionStats.reviewed }}</span>
+    </div>
+  </div>
+
+</div>

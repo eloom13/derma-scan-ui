@@ -1,0 +1,213 @@
+<div class="max-w-5xl mx-auto space-y-8">
+  
+  <!-- Header Section -->
+  <div class="text-center pt-4">
+    <h1 class="font-display text-4xl font-bold text-slate-dark mb-2">
+      AI Analiza Kožnih Lezija
+    </h1>
+    <p class="text-slate-medium text-lg">
+      Uploadajte sliku mladeža ili kožne promjene za automatsku analizu
+    </p>
+  </div>
+
+  <!-- Upload Zone -->
+  <div 
+    class="card-medical p-8 transition-all duration-300 cursor-pointer group relative"
+    [class.ring-4]="isDragging"
+    [class.ring-medical-primary]="isDragging"
+    [class.bg-medical-surface]="isDragging"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)"
+    (drop)="onDrop($event)"
+    (click)="fileInput.click()">
+
+    <input #fileInput type="file" multiple class="hidden" (change)="onFileSelected($event)" accept="image/*">
+
+    <!-- Uploading Overlay -->
+    <div *ngIf="uploading" class="absolute inset-0 bg-white/90 backdrop-blur-sm flex flex-col items-center justify-center z-10 rounded-2xl">
+      <div class="relative">
+        <i class="fa-solid fa-spinner fa-spin fa-3x text-medical-primary mb-4"></i>
+        <div class="absolute inset-0 animate-ping">
+          <i class="fa-solid fa-circle fa-3x text-medical-light opacity-50"></i>
+        </div>
+      </div>
+      <p class="font-semibold text-slate-dark">Šaljem slike na analizu...</p>
+      <p class="text-sm text-slate-medium">AI model obrađuje vaše slike</p>
+    </div>
+
+    <!-- Upload Content -->
+    <div class="pointer-events-none text-center">
+      <div class="relative inline-block mb-6">
+        <div class="bg-gradient-to-br from-medical-light to-teal-100 w-24 h-24 rounded-2xl flex items-center justify-center mx-auto group-hover:scale-110 transition-transform duration-300">
+          <i class="fa-solid fa-cloud-arrow-up fa-3x text-medical-primary"></i>
+        </div>
+        <div class="absolute -bottom-2 -right-2 bg-white rounded-full p-1 shadow-md">
+          <i class="fa-solid fa-microscope text-medical-primary"></i>
+        </div>
+      </div>
+      
+      <h3 class="font-display text-2xl font-bold text-slate-dark mb-2">
+        Prevucite slike ovdje
+      </h3>
+      <p class="text-slate-medium mb-4">ili kliknite za odabir fajlova</p>
+      
+      <div class="flex items-center justify-center gap-4 text-sm text-slate-medium">
+        <span class="flex items-center gap-1">
+          <i class="fa-solid fa-image"></i> JPG, PNG
+        </span>
+        <span class="flex items-center gap-1">
+          <i class="fa-solid fa-images"></i> Više slika odjednom
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analysis Results -->
+  <div *ngIf="analysisResults.length > 0" class="space-y-6">
+    <div class="flex items-center justify-between">
+      <h2 class="font-display text-2xl font-bold text-slate-dark flex items-center gap-3">
+        <div class="w-1 h-8 bg-medical-primary rounded-full"></div>
+        Rezultati Analize
+      </h2>
+      <button (click)="clearResults()" class="text-slate-medium hover:text-red-500 text-sm flex items-center gap-1 transition-colors">
+        <i class="fa-solid fa-xmark"></i> Očisti
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div *ngFor="let result of analysisResults" 
+           class="card-medical overflow-hidden group hover:shadow-medical transition-shadow duration-300"
+           [ngClass]="{
+             'ring-2 ring-severity-benign': result.severity === 'benign',
+             'ring-2 ring-severity-precancer': result.severity === 'precancer',
+             'ring-2 ring-severity-malignant': result.severity === 'malignant'
+           }">
+        
+        <!-- Image Preview -->
+        <div class="h-48 bg-gray-100 relative overflow-hidden">
+          <img [src]="result.imageUrl" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+          
+          <!-- Severity Badge -->
+          <div class="absolute top-3 right-3">
+            <span *ngIf="result.severity === 'benign'" class="badge-benign flex items-center gap-1">
+              <i class="fa-solid fa-check-circle"></i> Benigno
+            </span>
+            <span *ngIf="result.severity === 'precancer'" class="badge-precancer flex items-center gap-1">
+              <i class="fa-solid fa-exclamation-triangle"></i> Upozorenje
+            </span>
+            <span *ngIf="result.severity === 'malignant'" class="badge-malignant flex items-center gap-1">
+              <i class="fa-solid fa-triangle-exclamation"></i> OPREZ!
+            </span>
+          </div>
+
+          <!-- Processing Overlay -->
+          <div *ngIf="result.processing" class="absolute inset-0 bg-black/50 flex items-center justify-center">
+            <i class="fa-solid fa-spinner fa-spin fa-2x text-white"></i>
+          </div>
+        </div>
+
+        <!-- Result Info -->
+        <div class="p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="font-semibold text-slate-dark">{{ result.diagnosisName }}</p>
+              <p class="text-xs text-slate-medium">{{ result.diagnosisDesc }}</p>
+            </div>
+            <div class="text-right">
+              <p class="text-2xl font-bold" 
+                 [ngClass]="{
+                   'text-severity-benign': result.severity === 'benign',
+                   'text-severity-precancer': result.severity === 'precancer',
+                   'text-severity-malignant': result.severity === 'malignant'
+                 }">
+                {{ result.confidence }}
+              </p>
+              <p class="text-xs text-slate-medium">pouzdanost</p>
+            </div>
+          </div>
+
+          <!-- Decision Info -->
+          <div class="pt-2 border-t border-gray-100">
+            <div *ngIf="result.decision === 'AutoAccept'" class="flex items-center gap-2 text-severity-benign text-sm">
+              <i class="fa-solid fa-robot"></i>
+              <span>AI je siguran - automatski prihvaćeno</span>
+            </div>
+            <div *ngIf="result.decision === 'Alert'" class="flex items-center gap-2 text-severity-malignant text-sm font-semibold">
+              <i class="fa-solid fa-user-doctor"></i>
+              <span>Preporučen pregled dermatologa!</span>
+            </div>
+            <div *ngIf="result.decision === 'PendingReview'" class="flex items-center gap-2 text-severity-precancer text-sm">
+              <i class="fa-solid fa-clock"></i>
+              <span>Čeka pregled specijaliste</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alert Banner for Pending Reviews -->
+    <div *ngIf="hasPendingReviews" 
+         class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-6 flex items-center gap-6">
+      <div class="bg-amber-100 w-16 h-16 rounded-xl flex items-center justify-center flex-shrink-0">
+        <i class="fa-solid fa-user-doctor fa-2x text-amber-600"></i>
+      </div>
+      <div class="flex-1">
+        <h3 class="font-display font-bold text-lg text-slate-dark mb-1">Potreban pregled specijaliste</h3>
+        <p class="text-slate-medium">Neke slike zahtijevaju dodatnu analizu. AI model nije dovoljno siguran.</p>
+      </div>
+      <a routerLink="/review" class="btn-medical whitespace-nowrap">
+        <i class="fa-solid fa-stethoscope mr-2"></i>
+        Pregledaj slike
+      </a>
+    </div>
+
+    <!-- Malignant Alert -->
+    <div *ngIf="hasMalignantResults" 
+         class="bg-red-50 border-2 border-red-300 rounded-2xl p-6 flex items-center gap-6">
+      <div class="bg-red-100 w-16 h-16 rounded-xl flex items-center justify-center flex-shrink-0 animate-pulse">
+        <i class="fa-solid fa-triangle-exclamation fa-2x text-red-600"></i>
+      </div>
+      <div class="flex-1">
+        <h3 class="font-display font-bold text-lg text-red-700 mb-1">⚠️ Detektovana potencijalno opasna lezija!</h3>
+        <p class="text-red-600">Preporučujemo hitnu konzultaciju s dermatologom. Ovo NIJE dijagnoza - samo indikacija za dalju provjeru.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="card-medical p-6 text-center">
+      <div class="bg-green-100 w-14 h-14 rounded-xl flex items-center justify-center mx-auto mb-4">
+        <i class="fa-solid fa-shield-halved fa-xl text-severity-benign"></i>
+      </div>
+      <h3 class="font-display font-bold text-lg text-slate-dark mb-2">7 Tipova Lezija</h3>
+      <p class="text-sm text-slate-medium">AI prepoznaje melanom, karcinome i benigne promjene</p>
+    </div>
+
+    <div class="card-medical p-6 text-center">
+      <div class="bg-blue-100 w-14 h-14 rounded-xl flex items-center justify-center mx-auto mb-4">
+        <i class="fa-solid fa-brain fa-xl text-blue-600"></i>
+      </div>
+      <h3 class="font-display font-bold text-lg text-slate-dark mb-2">Deep Learning</h3>
+      <p class="text-sm text-slate-medium">Treniran na HAM10000 datasetu kožnih lezija</p>
+    </div>
+
+    <div class="card-medical p-6 text-center">
+      <div class="bg-purple-100 w-14 h-14 rounded-xl flex items-center justify-center mx-auto mb-4">
+        <i class="fa-solid fa-user-doctor fa-xl text-purple-600"></i>
+      </div>
+      <h3 class="font-display font-bold text-lg text-slate-dark mb-2">Human-in-the-Loop</h3>
+      <p class="text-sm text-slate-medium">Nesigurne predikcije pregledava dermatolog</p>
+    </div>
+  </div>
+
+  <!-- Disclaimer -->
+  <div class="bg-slate-100 rounded-xl p-4 text-center">
+    <p class="text-sm text-slate-medium">
+      <i class="fa-solid fa-info-circle mr-1"></i>
+      <strong>Napomena:</strong> Ovaj alat služi samo kao pomoć pri skriningu i ne zamjenjuje profesionalnu medicinsku dijagnozu.
+      Uvijek se konsultujte s dermatologom za konačnu dijagnozu.
+    </p>
+  </div>
+
+</div>

@@ -1,0 +1,163 @@
+<div class="max-w-6xl mx-auto space-y-6">
+
+  <!-- Header -->
+  <div class="flex justify-between items-center">
+    <div>
+      <h1 class="font-display text-3xl font-bold text-slate-dark">Historija Analiza</h1>
+      <p class="text-slate-medium">Pregled svih analiziranih slika i dijagnoza</p>
+    </div>
+    <button (click)="loadResults()" class="btn-outline flex items-center gap-2">
+      <i class="fa-solid fa-refresh" [class.fa-spin]="loading"></i>
+      Osvježi
+    </button>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+    <div class="card-medical p-4 flex items-center gap-4">
+      <div class="bg-blue-100 w-12 h-12 rounded-xl flex items-center justify-center">
+        <i class="fa-solid fa-images text-blue-600"></i>
+      </div>
+      <div>
+        <p class="text-2xl font-bold text-slate-dark">{{ stats.total }}</p>
+        <p class="text-xs text-slate-medium">Ukupno slika</p>
+      </div>
+    </div>
+
+    <div class="card-medical p-4 flex items-center gap-4">
+      <div class="bg-green-100 w-12 h-12 rounded-xl flex items-center justify-center">
+        <i class="fa-solid fa-check-circle text-severity-benign"></i>
+      </div>
+      <div>
+        <p class="text-2xl font-bold text-severity-benign">{{ stats.benign }}</p>
+        <p class="text-xs text-slate-medium">Benigne lezije</p>
+      </div>
+    </div>
+
+    <div class="card-medical p-4 flex items-center gap-4">
+      <div class="bg-amber-100 w-12 h-12 rounded-xl flex items-center justify-center">
+        <i class="fa-solid fa-exclamation-triangle text-severity-precancer"></i>
+      </div>
+      <div>
+        <p class="text-2xl font-bold text-severity-precancer">{{ stats.precancer }}</p>
+        <p class="text-xs text-slate-medium">Prekancerozne</p>
+      </div>
+    </div>
+
+    <div class="card-medical p-4 flex items-center gap-4">
+      <div class="bg-red-100 w-12 h-12 rounded-xl flex items-center justify-center">
+        <i class="fa-solid fa-triangle-exclamation text-severity-malignant"></i>
+      </div>
+      <div>
+        <p class="text-2xl font-bold text-severity-malignant">{{ stats.malignant }}</p>
+        <p class="text-xs text-slate-medium">Maligne lezije</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter Tabs -->
+  <div class="flex gap-2 border-b border-gray-200 pb-2">
+    <button (click)="setFilter('all')" 
+            class="px-4 py-2 rounded-lg font-medium transition-colors"
+            [class.bg-medical-primary]="currentFilter === 'all'"
+            [class.text-white]="currentFilter === 'all'"
+            [class.text-slate-medium]="currentFilter !== 'all'"
+            [class.hover:bg-gray-100]="currentFilter !== 'all'">
+      Sve
+    </button>
+    <button (click)="setFilter('benign')" 
+            class="px-4 py-2 rounded-lg font-medium transition-colors"
+            [class.bg-severity-benign]="currentFilter === 'benign'"
+            [class.text-white]="currentFilter === 'benign'"
+            [class.text-slate-medium]="currentFilter !== 'benign'"
+            [class.hover:bg-gray-100]="currentFilter !== 'benign'">
+      Benigne
+    </button>
+    <button (click)="setFilter('precancer')" 
+            class="px-4 py-2 rounded-lg font-medium transition-colors"
+            [class.bg-severity-precancer]="currentFilter === 'precancer'"
+            [class.text-white]="currentFilter === 'precancer'"
+            [class.text-slate-medium]="currentFilter !== 'precancer'"
+            [class.hover:bg-gray-100]="currentFilter !== 'precancer'">
+      Upozorenja
+    </button>
+    <button (click)="setFilter('malignant')" 
+            class="px-4 py-2 rounded-lg font-medium transition-colors"
+            [class.bg-severity-malignant]="currentFilter === 'malignant'"
+            [class.text-white]="currentFilter === 'malignant'"
+            [class.text-slate-medium]="currentFilter !== 'malignant'"
+            [class.hover:bg-gray-100]="currentFilter !== 'malignant'">
+      Maligne
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="card-medical p-12 text-center">
+    <i class="fa-solid fa-spinner fa-spin fa-3x text-medical-primary mb-4"></i>
+    <p class="text-slate-medium">Učitavam rezultate...</p>
+  </div>
+
+  <!-- Results Grid -->
+  <div *ngIf="!loading && filteredResults.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+    <div *ngFor="let result of filteredResults" 
+         class="card-medical overflow-hidden hover:shadow-medical transition-shadow duration-300 cursor-pointer group">
+      
+      <!-- Image -->
+      <div class="h-40 bg-gray-100 relative overflow-hidden">
+        <img [src]="getImageUrl(result.imagePath)" 
+             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+        
+        <!-- Status Badge -->
+        <div class="absolute top-2 right-2">
+          <span *ngIf="getSeverity(result) === 'benign'" class="badge-benign text-xs">
+            <i class="fa-solid fa-check"></i>
+          </span>
+          <span *ngIf="getSeverity(result) === 'precancer'" class="badge-precancer text-xs">
+            <i class="fa-solid fa-exclamation"></i>
+          </span>
+          <span *ngIf="getSeverity(result) === 'malignant'" class="badge-malignant text-xs">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </span>
+        </div>
+      </div>
+
+      <!-- Info -->
+      <div class="p-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="font-semibold text-sm text-slate-dark">
+              {{ getDiagnosisName(result.label || result.predictions?.[0]?.predictedLabel) }}
+            </p>
+            <p class="text-xs text-slate-medium">
+              {{ result.predictions?.[0]?.score || 'N/A' }}
+            </p>
+          </div>
+          <div class="text-right">
+            <span class="text-xs px-2 py-1 rounded-full"
+                  [ngClass]="{
+                    'bg-green-100 text-green-700': result.status === 4,
+                    'bg-amber-100 text-amber-700': result.status === 3,
+                    'bg-blue-100 text-blue-700': result.status === 2
+                  }">
+              {{ getStatusLabel(result.status) }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && filteredResults.length === 0" class="card-medical p-12 text-center">
+    <div class="bg-gray-100 w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-4">
+      <i class="fa-solid fa-inbox fa-2x text-gray-400"></i>
+    </div>
+    <h3 class="font-display text-xl font-bold text-slate-dark mb-2">Nema rezultata</h3>
+    <p class="text-slate-medium mb-4">Još nema analiziranih slika u ovoj kategoriji.</p>
+    <a routerLink="/" class="btn-medical inline-block">
+      <i class="fa-solid fa-upload mr-2"></i>
+      Skeniraj prvu sliku
+    </a>
+  </div>
+
+</div>

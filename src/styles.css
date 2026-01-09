@@ -1,0 +1,99 @@
+/* Font imports */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap');
+
+/* Third-party imports */
+@import 'ngx-toastr/toastr';
+@import '@fortawesome/fontawesome-free/css/all.css';
+
+/* Tailwind directives */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Base styles */
+body {
+    @apply font-body text-slate-dark antialiased;
+    background: linear-gradient(135deg, #F0FDFA 0%, #ECFDF5 50%, #F8FAFC 100%);
+    min-height: 100vh;
+}
+
+/* Medical UI Components */
+@layer components {
+    .btn-medical {
+        @apply bg-medical-primary text-white px-6 py-3 rounded-xl font-semibold 
+               hover:bg-medical-dark transition-all duration-200 
+               shadow-medical hover:shadow-lg active:scale-[0.98];
+    }
+    
+    .btn-outline {
+        @apply border-2 border-medical-primary text-medical-primary px-6 py-3 rounded-xl font-semibold 
+               hover:bg-medical-primary hover:text-white transition-all duration-200;
+    }
+    
+    .card-medical {
+        @apply bg-white rounded-2xl shadow-card border border-gray-100/80 overflow-hidden;
+    }
+    
+    .badge-benign {
+        @apply bg-green-100 text-green-700 px-3 py-1 rounded-full text-sm font-semibold;
+    }
+    
+    .badge-precancer {
+        @apply bg-amber-100 text-amber-700 px-3 py-1 rounded-full text-sm font-semibold;
+    }
+    
+    .badge-malignant {
+        @apply bg-red-100 text-red-700 px-3 py-1 rounded-full text-sm font-semibold animate-pulse;
+    }
+    
+    .input-medical {
+        @apply w-full px-4 py-3 rounded-xl border-2 border-gray-200 
+               focus:border-medical-primary focus:ring-4 focus:ring-medical-light/50 
+               outline-none transition-all;
+    }
+}
+
+/* Custom animations */
+@keyframes pulse-medical {
+    0%, 100% { 
+        box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.4); 
+    }
+    50% { 
+        box-shadow: 0 0 0 12px rgba(13, 148, 136, 0); 
+    }
+}
+
+.animate-pulse-medical {
+    animation: pulse-medical 2s infinite;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #F0FDFA;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #99F6E4;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #0D9488;
+}
+
+/* Toast overrides for medical theme */
+.toast-success {
+    background-color: #0D9488 !important;
+}
+
+.toast-warning {
+    background-color: #F59E0B !important;
+}
+
+.toast-error {
+    background-color: #EF4444 !important;
+}
